@@ -12,6 +12,8 @@ short_description: SRE incident-response environment for OpenEnv (R2)
 
 # SevZero
 
+Developed by [mist-ic](https://github.com/mist-ic).
+
 ## When the score stays flat, check the actions
 
 In a replay of this incident-response benchmark, the base model and its GRPO adapter tied on **9 of 9** final scores. Their parsed actions differed in **4 of 9** cases. A separate **900-case** self-audit found a second problem. A script that skipped diagnostics captured **73.52%** of the score gap between doing nothing and a privileged reference, weighting the three difficulty tiers equally.
@@ -30,13 +32,15 @@ For the demo, select **Download raw file** on GitHub and open `demo.html` locall
 
 > At step fourteen, an untrained 8B model panicked and restarted the primary database, turning a minor latency spike into a regional outage. SevZero turns that kind of bad on-call reflex into a deterministic OpenEnv replay, then tests whether training actually changes it.
 
-**Status:** Environment, SFT, and GRPO training all complete and public. Held-out evaluation on seeds 13/99/777: SFT and GRPO are flat vs the untrained baseline — see the [blog post](https://huggingface.co/spaces/Mist-ic/sevzero-env/blob/main/BLOG.md) for the honest read and the per-seed breakdown in [`Mist-ic/sevzero-eval-results`](https://huggingface.co/datasets/Mist-ic/sevzero-eval-results).
+**Status:** Environment, SFT, and GRPO training all complete and public. Held-out evaluation on seeds 13/99/777: SFT and GRPO are flat vs the untrained baseline — see the [blog post](BLOG.md) for the honest read and the per-seed breakdown in [`Mist-ic/sevzero-eval-results`](https://huggingface.co/datasets/Mist-ic/sevzero-eval-results).
 
-In R1 we built the foundation; in R2 we turned it into a self-evolving SRE war-room: live curriculum pressure, schema drift, oversight for risky actions, and a training stack that shows up in reward curves, not just pull requests.
+In R1 I built the foundation; in R2 I turned it into a self-evolving SRE war-room: live curriculum pressure, schema drift, oversight for risky actions, and a training stack that shows up in reward curves, not just pull requests.
 
 ---
 
 ## Live artifacts (main hosting)
+
+Account names in artifact URLs identify where the files are hosted.
 
 | | |
 |:--|:--|
@@ -51,7 +55,7 @@ In R1 we built the foundation; in R2 we turned it into a self-evolving SRE war-r
 | **HF Dataset (eval results)** | [`huggingface.co/datasets/Mist-ic/sevzero-eval-results`](https://huggingface.co/datasets/Mist-ic/sevzero-eval-results) |
 | **Trackio (primary run)** | [`huggingface.co/spaces/PhaseOfCode/trackio`](https://huggingface.co/spaces/PhaseOfCode/trackio) |
 | **Trackio (stability run)** | [`huggingface.co/spaces/NovaInOblivion/trackio`](https://huggingface.co/spaces/NovaInOblivion/trackio) |
-| **Blog (HF)** | [`huggingface.co/spaces/Mist-ic/sevzero-env/blob/main/BLOG.md`](https://huggingface.co/spaces/Mist-ic/sevzero-env/blob/main/BLOG.md) |
+| **Technical write-up** | [SevZero training notes](BLOG.md) |
 
 ---
 
@@ -117,7 +121,7 @@ flowchart LR
 | Hard | 0.6369 | 0.6269 | 0.6369 | 0.887 |
 | **Mean** | 0.7996 | 0.7962 | 0.7996 | **0.929** |
 
-SFT and 120-step GRPO produced flat lift on the held-out seeds. The environment, training loop, and eval harness are the contribution; moving the held-out scores likely requires a larger GRPO budget, denser hard-tier rewards, and a curriculum pass aimed at concurrent root causes, which we discuss in the [blog post](https://huggingface.co/spaces/Mist-ic/sevzero-env/blob/main/BLOG.md).
+SFT and 120-step GRPO produced flat lift on the held-out seeds. The environment, training loop, and eval harness are the contribution; moving the held-out scores likely requires a larger GRPO budget, denser hard-tier rewards, and a curriculum pass aimed at concurrent root causes, which I discuss in the [blog post](BLOG.md).
 
 **Reward curve (GRPO)** — regenerate after each run:
 

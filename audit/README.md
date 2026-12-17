@@ -41,7 +41,7 @@ For each tier, calculate `(mean blind − mean idle) / (mean reference − mean 
 
 The hard tier makes the distinction concrete. The script captured **67.11% of the gap** while resolving **15.67% of incidents**. Partial recovery earned credit. Reporting only the gap would make a poor incident responder look much more useful.
 
-Why could a blind policy earn so much? In a separate check of the same simulator, when a single legal rollback target was available before the repair target had been named, it predicted the eventual reference repair target in **316 of 316** eligible episodes. A task-and-phase baseline got **30 of 316**. The action menu itself carried information. That finding does not tell us how much of the blind policy's score came from this shortcut, or whether a trained model used it.
+Why could a blind policy earn so much? In a separate check of the same simulator, when a single legal rollback target was available before the repair target had been named, it predicted the eventual reference repair target in **316 of 316** eligible episodes. A task-and-phase baseline got **30 of 316**. The action menu itself carried information. That finding does not establish how much of the blind policy's score came from this shortcut, or whether a trained model used it.
 
 ## Design a test that can tell two decisions apart
 
@@ -95,4 +95,4 @@ Open `audit/demo.html` directly for the interactive version. [The calculator](re
 
 The calculator reprints the aggregate replay counts, computes the tier ratios and evaluates the invented incident pair. [The tests](test_reproduce.py) check those calculations and run the three public examples. The package contains no original per-incident traces or model weights. It cannot rerun the two historical experiments or independently reconstruct their confidence intervals.
 
-[Original submission and team credits](../README.md#original-submission) · [Simulator](../server/simulator.py)
+[Original submission](../README.md#original-submission) · [Simulator](../server/simulator.py)

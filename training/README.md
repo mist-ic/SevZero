@@ -43,19 +43,19 @@ python training/train_grpo.py --sft_adapter_repo YOUR/adapters --max_steps 5 --o
 
 ## Wave 3 — three GRPO variants (see `playbook/00-orchestration.md`)
 
-Primary (PhaseOfCode):
+Primary:
 
 ```bash
 python training/train_grpo.py --sft_adapter_repo PhaseOfCode/sevzero-llama3-8b-sft --K 4 --lr 7e-6 --max_steps 350 --variant_name primary
 ```
 
-Stability (NoahInOblivion):
+Stability:
 
 ```bash
 python training/train_grpo.py --sft_adapter_repo NoahInOblivion/sevzero-llama3-8b-sft --K 8 --lr 5e-6 --max_steps 350 --variant_name stability
 ```
 
-Innovation (NoxIsOblivion, env flags on):
+Innovation (env flags on):
 
 ```bash
 python training/train_grpo.py --sft_adapter_repo NoxIsOblivion/sevzero-llama3-8b-sft --enable_schema_drift --enable_curriculum --K 4 --max_steps 350 --variant_name innovation
