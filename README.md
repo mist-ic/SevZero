@@ -197,7 +197,7 @@ python assets/scores_bar.py training/outputs/eval_results.csv
 ```bibtex
 @software{sevzero2026,
   title = {SevZero: A Reinforcement Learning Environment for Site Reliability Engineering},
-  author = {SevZero Team},
+  author = {{mist-ic}},
   year = {2026},
   url = {https://github.com/mist-ic/SevZero}
 }
