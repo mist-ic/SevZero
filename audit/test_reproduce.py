@@ -21,6 +21,10 @@ class SimulatorTests(unittest.TestCase):
                 self.assertEqual((floor.score, grade.score), (idle, blind_grade))
                 self.assertEqual(grade.details["termination_reason"], outcome)
                 self.assertEqual(grade.details["total_actions"], len(trace))
+                self.assertEqual(len(trace), {"easy": 1, "medium": 20, "hard": 50}[tier])
+                self.assertEqual(floor.details["termination_reason"], "timeout")
+                if tier == "hard":
+                    self.assertEqual(grade.details["final_slo_score"], 0.9091)
                 self.assertEqual(sum(a != "noop" for a, _ in trace), attempts)
                 self.assertFalse(any(a.startswith("inspect") for a, _ in trace))
                 self.assertEqual(run(tier, "blind"), (grade, trace))

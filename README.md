@@ -14,7 +14,7 @@ short_description: SRE incident-response environment for OpenEnv (R2)
 
 ## When the score stays flat, check the actions
 
-In a replay of this incident-response benchmark, the base model and its GRPO adapter tied on **9 of 9** final scores. Their parsed actions differed in **4 of 9** cases. A separate **900-case** self-audit found a second problem. A script that skipped diagnostics captured **73.52%** of the score gap between doing nothing and a privileged reference.
+In a replay of this incident-response benchmark, the base model and its GRPO adapter tied on **9 of 9** final scores. Their parsed actions differed in **4 of 9** cases. A separate **900-case** self-audit found a second problem. A script that skipped diagnostics captured **73.52%** of the score gap between doing nothing and a privileged reference, weighting the three difficulty tiers equally.
 
 **[Read the investigation](audit/README.md)** · **[Try the offline demo](audit/demo.html)** · **[Run the simulator](audit/README.md#run-three-new-incidents)**
 

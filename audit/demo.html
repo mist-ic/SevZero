@@ -129,7 +129,7 @@ nav button{font-size:13px;padding:8px}nav{gap:0}
   </div>
   <div id="insight"><strong>Why the distinction matters</strong><p id="lesson"></p></div>
   <details><summary>Methods and limits</summary>
-    <p>The replay compared the base checkpoint with the public GRPO adapter. All nine scores tied. Original checkpoint revisions were unrecorded, so the later replay cannot establish what ran originally.</p>
+    <p>The replay compared the base checkpoint with the public GRPO adapter. All nine scores tied. It used NF4 weights with FP16 compute where the original evaluator requested BF16. The original checkpoint revisions were unrecorded.</p>
     <p>The separate self-audit used full-history grades from simulator 0.0.0. The blind script used visible service status and rollback availability, then tried repairs in a fixed order. It never read logs. The reference policy could see hidden state.</p>
     <p>For each tier, divide the blind score gain over doing nothing by the reference gain over doing nothing, using all tier means. Average the three ratios equally. The reference is a comparison point and may itself miss a repair.</p>
   </details>
@@ -270,7 +270,7 @@ function render(focusId) {
     const healthy = times.filter(t=>t<=example.horizon).length;
     const explanation = cost===2 ? 'You picked the best moves without a check. The initial alerts were identical, so a lucky guess can beat a diagnosis on one pair.' :
       (cost===4 ? 'The version check cost two points. It saved three minutes compared with rolling back both. The end grade alone hides that difference.' :
-      'Rolling back the faulty release and waiting on the queue takes two minutes total. Even with two checks that costs just four points.');
+      'Your decisions cost '+cost+' points. Compare that with rolling back only the faulty release and waiting on the queue. That would cost four points including both checks.');
     $('stage').innerHTML = '<div class="score"><div><span class="label">Healthy at minute 4</span><b>'+healthy+' / 2</b><p>Same grade for every choice</p></div>'+
       '<div><span class="label">Disruption + checks</span><b>'+cost+' points</b><p>Roll back both blindly = 5</p></div></div>'+cards+
       '<div class="controls"><button id="reset" class="outline">Shuffle &amp; retry</button><button id="again" class="primary">'+(checked ? 'Change decisions' : 'Try with evidence')+' →</button></div>'+
@@ -330,7 +330,8 @@ function metric(resolved) {
     return '<div class="barRow"><div class="row"><strong>'+r.name+'</strong><b>'+pct+'</b></div><div class="bar '+(resolved?'resolved':'')+'"><span style="width:'+pct+'"></span></div><p>'+detail+'</p></div>';
   }).join('');
 }
-$('lesson').textContent = 'On hard incidents, the script captured 67.11% of the score gap but resolved only 47 of 300. Partial recovery can earn points even when a service still needs help.';
+const hard = data.tiers.find(row => row.name==='Hard');
+$('lesson').textContent = 'On hard incidents, the script captured '+percent(share(hard))+' of the score gap but resolved only '+hard.resolved+' of '+hard.cases+'. Partial recovery can earn points even when a service still needs help.';
 $('gap').onclick = () => metric(false);
 $('resolved').onclick = () => metric(true);
 metric(false);
