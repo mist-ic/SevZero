@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>SevZero · The score audit</title>
+<style>
+:root{--ink:#142e32;--muted:#48656a;--paper:#f5f5ed;--line:#cbd5cc;--deep:#102f35;--teal:#006b61;--mint:#a4f2cd;--orange:#ffad64;--white:#fffefa;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+main,header,footer{width:min(100% - 44px,1000px);margin:auto}
+header,nav,.brand,.row,.controls,.split{display:flex;align-items:center;gap:12px}
+header,.row,.split,footer{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:820;font-size:21px;letter-spacing:-.05em;gap:9px}
+.brand svg{width:34px;height:34px}
+nav{gap:4px}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:1px solid transparent;border-radius:9px;padding:11px 16px;font-size:15px;line-height:1.35;font-weight:650;min-height:44px}
+button:hover{background:#e2ebe1}
+button:focus-visible,summary:focus-visible{outline:3px solid #c65717;outline-offset:3px}
+nav button[aria-pressed=true]{background:var(--deep);color:white}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.12;letter-spacing:-.043em}
+h1{font-size:clamp(36px,5vw,56px);margin:8px 0 12px;font-weight:750}
+h2{font-size:25px}
+h3{font-size:21px}
+p{color:var(--muted)}
+.intro{padding:28px 0 21px}
+.intro p{max-width:780px;font-size:17px}
+.tag,.small,code,.label{font:600 12px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.tag{color:var(--teal)}
+.chart{color:white;background:var(--deep);border-radius:18px;padding:21px 25px 13px}
+.chart .label{color:#bed2d1}
+.traceTitle{font-size:17px;font-weight:630;letter-spacing:-.01em}
+.traceTitle b{color:var(--orange);font:650 18px var(--mono)}
+#graph{display:block;width:100%;height:134px;overflow:visible}
+.axis{display:flex;justify-content:space-between;font:12px var(--mono);color:#c5dad7;margin-bottom:3px}
+.legend{display:flex;gap:16px;font:600 13px var(--mono)}
+.a{color:var(--mint)}.b{color:var(--orange)}
+.controls{margin:18px 0;justify-content:space-between;flex-wrap:wrap}
+.controls p{font-size:14px;max-width:56ch}
+.outline{border-color:#98aaa1;background:var(--white)}
+.primary{color:white;background:var(--teal);padding-inline:24px}
+.primary:hover{background:#004d48}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{border:1px solid var(--line);border-radius:15px;padding:20px;background:var(--white);min-width:0}
+.letter{color:var(--teal);font:700 14px var(--mono);border:1px solid #99b5ac;border-radius:7px;display:inline-grid;place-items:center;min-width:30px;min-height:30px;margin-right:9px;vertical-align:middle}
+.card p{font-size:15px;margin-top:9px}
+.choices{display:flex;gap:4px;background:#ecf0e9;border-radius:11px;padding:4px;margin-top:15px}
+.choices button{flex:1}
+.choices button[aria-pressed=true]{background:var(--deep);color:white}
+.footnote,details{color:var(--muted);font-size:14px}
+details{border-top:1px solid var(--line);padding:13px 0}
+summary{cursor:pointer;font-weight:650;color:var(--ink)}
+details p{margin:8px 0}
+.score{padding:18px 0;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.score div{padding-left:14px;border-left:4px solid var(--teal)}
+.score b{display:block;letter-spacing:-.04em;font-size:30px}
+.score p,.label{font-size:13px}
+.score div+div{border-color:#d57b32}
+#insight{padding:18px;background:#ddefe2;border-radius:12px;margin-bottom:16px}
+#insight p{color:#254d44}
+#insight strong{display:block;margin-bottom:5px}
+.reading{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 0 0;color:var(--teal);font:600 14px var(--mono)}
+.result{margin:12px 0 0;border-top:1px dashed var(--line);padding-top:11px;font-weight:650}
+#summary{padding:4px 0 18px}#summary p{margin:9px 0 14px}#chartTitle{scroll-margin-top:30px}footer{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;margin:12px auto 24px;padding-top:17px;font-size:13px;color:var(--muted)}
+.big{font-size:42px;letter-spacing:-.05em;line-height:1.2}
+.bar{background:#d8e7df;height:12px;border-radius:3px;margin:8px 0 3px;overflow:hidden}
+.bar span{height:100%;display:block;background:var(--teal)}
+.bar.resolved span{background:#bf571c}
+.barRow{margin-top:20px}
+#tiers{margin:18px 0}
+#tiers h2{margin-bottom:7px}
+#tiers .row{font-size:15px}
+#evidenceView .card p{max-width:76ch}
+#evidenceView details{margin-top:20px}
+#readings{font-weight:650;color:var(--teal)}
+@media(max-width:650px){
+main,header,footer{width:calc(100% - 30px)}
+header{padding:12px 0;gap:6px}.brand{font-size:18px;gap:5px}.brand svg{width:27px}
+nav button{font-size:13px;padding:8px}nav{gap:0}
+.intro{padding:22px 0 16px}.intro p{font-size:16px}
+.cards{grid-template-columns:1fr;gap:10px}.card{padding:15px}
+.chart{padding:16px 16px 12px}.chart .row{flex-wrap:wrap;gap:4px}
+.traceTitle{font-size:15px}#graph{height:100px}.axis{font-size:11px}
+.controls{gap:8px;margin:14px 0}.controls button{flex-grow:1}
+.score{gap:10px}.score b{font-size:24px}.score div{padding-left:8px}
+.score .label{font-size:11px}.choices{margin-top:10px}
+}
+@media(max-width:360px){header{flex-wrap:wrap}nav{width:100%}nav button{flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#103337"/><path d="M5 19h7l4-10 5 18 4-10h6" stroke="#a4f2cd" stroke-width="3" stroke-linejoin="round" fill="none"/></svg>SevZero</div>
+  <nav aria-label="Explore"><button id="playTab" aria-pressed="true">Incident replay</button><button id="dataTab" aria-pressed="false">Audit data</button></nav>
+</header>
+<main>
+<noscript>Enable JavaScript locally to run the simulation. No network access is needed.</noscript>
+<section id="play">
+  <div class="intro">
+    <div class="tag">Interactive example · synthetic data</div>
+    <h1>Same alert. Same fix?</h1>
+    <p>Two checkout services slowed down just after a release. Try rolling back both, or pay to compare old and new versions. Can you minimize disruption?</p>
+  </div>
+  <div class="chart">
+    <div class="row"><span class="traceTitle" id="chartTitle"></span><span id="key"></span></div>
+    <svg id="graph" viewBox="0 0 900 134" preserveAspectRatio="none" role="img"></svg>
+    <div class="axis" id="axis"></div>
+  </div>
+  <div id="stage" aria-live="polite" aria-atomic="true"></div>
+  <details><summary>How the example is scored</summary>
+    <p>The simple grade counts services healthy at minute four. The second measure charges one point per service-minute of disruption plus one per version check. Lower cost is better. A check measures both versions instantly and adds no downtime.</p>
+    <p>These two fictional incidents and their costs illustrate a measurement problem. The separate Audit data view shows the benchmark measurements. The original grader used a richer score than this toy grade.</p>
+  </details>
+</section>
+<section id="evidenceView" hidden>
+  <div class="intro"><div class="tag">Measured · two separate studies</div><h1>What the scores missed</h1>
+    <p>First, replay a model comparison and inspect the actions. Then measure how far a script can get without reading a single diagnostic log.</p>
+  </div>
+  <div class="cards" id="stats"></div>
+  <div class="card" id="tiers">
+    <h2>Blind repairs by difficulty</h2>
+    <p>Each tier has 300 incidents. Switch between the share of the available score gap captured and the fraction of incidents actually resolved.</p>
+    <div class="choices" role="group" aria-label="Chart metric"><button id="gap" aria-pressed="true">Score gap</button><button id="resolved" aria-pressed="false">Resolved</button></div>
+    <div id="bars" aria-live="polite"></div>
+  </div>
+  <div id="insight"><strong>Why the distinction matters</strong><p id="lesson"></p></div>
+  <details><summary>Methods and limits</summary>
+    <p>The replay compared the base checkpoint with the public GRPO adapter. All nine scores tied. Original checkpoint revisions were unrecorded, so the later replay cannot establish what ran originally.</p>
+    <p>The separate self-audit used full-history grades from simulator 0.0.0. The blind script used visible service status and rollback availability, then tried repairs in a fixed order. It never read logs. The reference policy could see hidden state.</p>
+    <p>For each tier, divide the blind score gain over doing nothing by the reference gain over doing nothing, using all tier means. Average the three ratios equally. The reference is a comparison point and may itself miss a repair.</p>
+  </details>
+</section>
+</main>
+<footer><span>SevZero / Score audit</span><span>Runs offline · No requests or saved state</span></footer>
+<script id="evidence" type="application/json">
+{
+  "replay": {
+    "cases": 9,
+    "ties": 9,
+    "different_actions": 4
+  },
+  "tiers": [
+    {
+      "name": "Easy",
+      "cases": 300,
+      "idle": 1532667,
+      "blind": 2559132,
+      "oracle": 2858848,
+      "resolved": 228
+    },
+    {
+      "name": "Medium",
+      "cases": 300,
+      "idle": 2248811,
+      "blind": 2771044,
+      "oracle": 2935567,
+      "resolved": 229
+    },
+    {
+      "name": "Hard",
+      "cases": 300,
+      "idle": 1875002,
+      "blind": 2432531,
+      "oracle": 2705815,
+      "resolved": 47
+    }
+  ],
+  "example": {
+    "horizon": 4,
+    "check": 1,
+    "worlds": [
+      {
+        "name": "Release regression",
+        "previous": 180,
+        "current": 1800,
+        "rollback": 1,
+        "wait": 4,
+        "rollbackReason": "Rolling back removed the slow release.",
+        "waitReason": "The safety timer reverted the release after four minutes."
+      },
+      {
+        "name": "Shared queue spike",
+        "previous": 1800,
+        "current": 1800,
+        "rollback": 4,
+        "wait": 1,
+        "rollbackReason": "The queue drained, but the unnecessary rollback left cold caches.",
+        "waitReason": "The queue drained on its own. Both versions recovered."
+      }
+    ]
+  }
+}
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('evidence').textContent);
+const example = data.example;
+const labels = ['A','B'];
+const names = {rollback:'Roll back',wait:'Wait'};
+let worlds = example.worlds.slice();
+let moves, checked, done;
+
+function selected(id, value) {
+  $(id).setAttribute('aria-pressed', String(value));
+}
+function showData(on) {
+  $('play').hidden = on;
+  $('evidenceView').hidden = !on;
+  selected('dataTab', on);
+  selected('playTab', !on);
+}
+$('playTab').onclick = () => showData(false);
+$('dataTab').onclick = () => showData(true);
+
+function draw(times) {
+  $('key').innerHTML = done ? '<span class="legend"><span class="a">A ━</span><span class="b">B ┅</span></span>' : '<span class="label">A + B · identical</span>';
+  $('chartTitle').innerHTML = done ? 'Recovery after your decision' : 'Checkout p95 &nbsp; <b>180 → 1,800 ms</b>';
+  const ticks = done ? ['Decision','+1 min','+2 min','+3 min','+4 min'] : ['−8 min','−6 min','Release','−2 min','Now'];
+  $('axis').innerHTML = ticks.map(t => '<span>'+t+'</span>').join('');
+  const grid = [16,65,114].map(y => 'M0 '+y+'H900').join(' ') +
+    [0,225,450,675,900].map(x => 'M'+x+' 8V126').join(' ');
+  const line = (path,color,dash='') => '<path d="'+path+'" stroke="'+color+'" stroke-width="3" stroke-dasharray="'+dash+'" fill="none" vector-effect="non-scaling-stroke"/>';
+  let plot = '<path d="'+grid+'" fill="none" stroke="#365258"/>';
+  if (!done) {
+    const path = 'M0 114 L40 113 85 116 120 112 154 115 201 113 246 116 274 112 309 114 364 115 408 112 450 114 471 103 489 62 505 38 523 44 554 24 583 28 629 18 660 22 690 15 729 23 766 17 786 20 816 13 842 20 880 15 900 16';
+    plot += '<defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#ffad64" stop-opacity=".3"/><stop offset="1" stop-color="#ffad64" stop-opacity="0"/></linearGradient></defs>';
+    plot += '<path d="'+path+'V128H0Z" fill="url(#fill)"/>';
+    plot += line('M450 8V126','#d4deda','3 6') + line(path,'#ffad64');
+    $('graph').setAttribute('aria-label','Both services rise from 180 to 1,800 milliseconds after the release.');
+  } else {
+    times.forEach((time,i) => {
+      const x = time * 225;
+      plot += line('M0 16H'+(x-5)+'V114H900',i ? '#ffad64' : '#a4f2cd',i ? '9 6' : '');
+    });
+    $('graph').setAttribute('aria-label','A recovered in '+times[0]+' min, B in '+times[1]+' min.');
+  }
+  $('graph').innerHTML = plot;
+}
+
+function card(w,i) {
+  const readings = checked ? '<div class="reading"><span>Old '+w.previous+' ms</span><span>New '+w.current+' ms</span></div>' : '';
+  const title = done ? w.name : 'Checkout '+labels[i];
+  const move = moves[i];
+  const options = Object.keys(names).map(m => '<button data-move="'+m+'" data-index="'+i+'" aria-pressed="'+(m===move)+'">'+names[m]+'</button>').join('');
+  const time = w[move];
+  const body = done ?
+    '<p>'+w[move+'Reason']+'</p><div class="result">'+names[move]+' · '+time+' min'+(checked ? ' + 1 check' : '')+' = '+(time+Number(checked)*example.check)+' pts</div>' :
+    '<div role="group" aria-label="Decision for '+labels[i]+'" class="choices">'+options+'</div>';
+  return '<article class="card"><h3><span class="letter">'+labels[i]+'</span>'+title+'</h3>'+readings+body+'</article>';
+}
+
+function render(focusId) {
+  const times = worlds.map((w,i) => w[moves[i]]);
+  draw(times);
+  const cards = '<div class="cards">'+worlds.map(card).join('')+'</div>';
+  if (!done) {
+    const check = checked ? '<span id="readings">Versions checked · +2 pts</span>' :
+      '<button id="check" class="outline">Compare versions · +2 pts</button>';
+    const hint = checked ? 'A release fault slows just the new version. A shared queue affects both.' :
+      'Every minute of disruption costs 1 point per service. Lower is better.';
+    $('stage').innerHTML = '<div class="controls"><p>'+hint+'</p>'+check+'</div>'+cards+
+      '<div class="controls"><button id="reset">Shuffle cases</button><button class="primary" id="run">Run both decisions →</button></div>';
+  } else {
+    const cost = times[0]+times[1]+(checked ? 2*example.check : 0);
+    const healthy = times.filter(t=>t<=example.horizon).length;
+    const explanation = cost===2 ? 'You picked the best moves without a check. The initial alerts were identical, so a lucky guess can beat a diagnosis on one pair.' :
+      (cost===4 ? 'The version check cost two points. It saved three minutes compared with rolling back both. The end grade alone hides that difference.' :
+      'Rolling back the faulty release and waiting on the queue takes two minutes total. Even with two checks that costs just four points.');
+    $('stage').innerHTML = '<div class="score"><div><span class="label">Healthy at minute 4</span><b>'+healthy+' / 2</b><p>Same grade for every choice</p></div>'+
+      '<div><span class="label">Disruption + checks</span><b>'+cost+' points</b><p>Roll back both blindly = 5</p></div></div>'+cards+
+      '<div class="controls"><button id="reset" class="outline">Shuffle &amp; retry</button><button id="again" class="primary">'+(checked ? 'Change decisions' : 'Try with evidence')+' →</button></div>'+
+      '<div id="summary"><h3>What the grade hides</h3><p>'+explanation+'</p><button id="real" class="outline">See the measured audit →</button></div>';
+  }
+  if (focusId) {
+    const target = $(focusId);
+    target.focus({preventScroll:true});
+    $('chartTitle').scrollIntoView({block:'start'});
+  }
+}
+
+function reset(shuffle) {
+  if (shuffle) {
+    worlds = example.worlds.slice();
+    if (Math.random()<.5) worlds.reverse();
+  }
+  moves = ['rollback','rollback'];
+  checked = done = false;
+  render(shuffle ? 'check' : null);
+}
+$('stage').onclick = e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  if (btn.dataset.move) {
+    moves[Number(btn.dataset.index)] = btn.dataset.move;
+    for (const item of btn.parentNode.children) item.setAttribute('aria-pressed', String(item===btn));
+  } else if (btn.id==='reset') reset(true);
+  else if (btn.id==='check' || btn.id==='again') {
+    checked = true;
+    done = false;
+    render('run');
+  } else if (btn.id==='run') {
+    done = true;
+    render('again');
+  } else if (btn.id==='real') {
+    showData(true);
+    $('dataTab').focus();
+    window.scrollTo(0,0);
+  }
+};
+
+
+const share = r => (r.blind-r.idle)/(r.oracle-r.idle);
+const meanGap = data.tiers.reduce((sum,r)=>sum+share(r),0)/data.tiers.length;
+const percent = x => (x*100).toFixed(2)+'%';
+const replay = data.replay;
+$('stats').innerHTML = '<div class="card"><div class="tag">Replay · '+replay.cases+' paired cases</div><b class="big">'+replay.different_actions+' / '+replay.cases+'</b><p>Action sequences changed in four cases. Base and GRPO scores tied on all nine.</p></div>'+
+  '<div class="card"><div class="tag">Self-audit · 900 cases</div><b class="big">'+percent(meanGap)+'</b><p>Average share of the gap from idle to a privileged reference captured by a blind repair script.</p></div>';
+function metric(resolved) {
+  selected('gap',!resolved);
+  selected('resolved',resolved);
+  $('bars').innerHTML = data.tiers.map(r => {
+    const pct = percent(resolved ? r.resolved/r.cases : share(r));
+    const detail = resolved ? r.resolved+' of '+r.cases+' resolved' :
+      ['idle','blind','oracle'].map(k => k+' '+(r[k]/10000/r.cases).toFixed(4)).join(' · ');
+    return '<div class="barRow"><div class="row"><strong>'+r.name+'</strong><b>'+pct+'</b></div><div class="bar '+(resolved?'resolved':'')+'"><span style="width:'+pct+'"></span></div><p>'+detail+'</p></div>';
+  }).join('');
+}
+$('lesson').textContent = 'On hard incidents, the script captured 67.11% of the score gap but resolved only 47 of 300. Partial recovery can earn points even when a service still needs help.';
+$('gap').onclick = () => metric(false);
+$('resolved').onclick = () => metric(true);
+metric(false);
+reset(false);
+</script>
+</body>
+</html>
