@@ -14,7 +14,7 @@
 
 **0:15–0:45 — What it is + four R2 upgrades**  
 *Spoken (~100 words):*  
-“In round one we built the foundation — a deterministic OpenEnv for cascading microservice failures with queueing-theory propagation. In round two we productized: schema drift in observability APIs so brittle parsers die and semantic readers live; a virtual SRE manager that must approve the highest-blast actions; a curriculum that makes incidents harder as your rolling reward improves; and sub-reward structure so GRPO sees real gradients, not mode collapse. Same HTTP surface the judges can hit from our Space — same seeds, stricter world.”
+“In round one I built the foundation — a deterministic OpenEnv for cascading microservice failures with queueing-theory propagation. In round two I productized: schema drift in observability APIs so brittle parsers die and semantic readers live; a virtual SRE manager that must approve the highest-blast actions; a curriculum that makes incidents harder as your rolling reward improves; and sub-reward structure so GRPO sees real gradients, not mode collapse. Same HTTP surface the judges can hit from my Space — same seeds, stricter world.”
 
 `[Brackets — visual: `assets/architecture.md` mermaid or exported diagram; four quick labels on screen matching drift / oversight / curriculum / sub-rewards. Pace: ~5–7 s per upgrade.]`
 
@@ -24,7 +24,7 @@
 
 **0:45–1:10 — Training + evidence**  
 *Spoken (~95 words):*  
-“We collected expert runs from frontier models, SFT-warmed Llama-3.1-8B on LoRA, then ran GRPO through the live environment with group-relative advantages — not a static DPO pair dataset. The curve you care about is mean reward against training step: a floor for the untrained 8B, a ceiling at 0.929 from Gemini on our reference aggregate, and our run climbing in between. The shaded area is the learning delta in points. Inflections line up with inspect-then-act behavior instead of random restarts.”
+“I collected expert runs from frontier models, SFT-warmed Llama-3.1-8B on LoRA, then ran GRPO through the live environment with group-relative advantages — not a static DPO pair dataset. The curve you care about is mean reward against training step: a floor for the untrained 8B, a ceiling at 0.929 from Gemini on my reference aggregate, and my run climbing in between. The shaded area is the learning delta in points. Inflections line up with inspect-then-act behavior instead of random restarts.”
 
 `[Brackets — visual: `assets/reward_curve.png` full width; pointer or circle on shaded delta and two inflection callouts. Optional split: left half = one bad step trace, right half = trained trace — from `assets/before_after.md`.]`
 
