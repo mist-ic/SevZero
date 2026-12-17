@@ -57,19 +57,42 @@ Here the grade asks only whether each service is healthy at the deadline. The ac
 
 For a stronger benchmark, keep the intervention and the inaction trajectory paired. Log the observation, parsed action and arguments, whether it executed, and the resulting state. Test whether changing **only the evidence** changes the decision in the right direction. Count needless interventions and missed repairs separately. A policy that never acts can avoid causing damage while leaving every urgent case unresolved.
 
-## Reproduce the arithmetic
+## Run three new incidents
 
 From a fresh clone, use Python 3.11 or newer. No packages, model downloads or server are required.
 
 ```sh
 git clone https://github.com/mist-ic/SevZero.git
 cd SevZero
+python -B -m audit.run_examples
+```
+
+[The example runner](run_examples.py) turns the ASCII bytes of `SevZero` into a fixed integer for [scenario generation](../server/scenarios.py). It creates one fresh incident per tier and starts each policy from a separate, identical reset. Only the simulator gets the fault specification. The blind policy gets public service observations, the legal menu and its own attempted repairs. Both runs use the [original grader](../server/grader.py) with the entire action history.
+
+| Public example | Idle | Blind | Blind outcome | Repair attempts |
+| --- | ---: | ---: | --- | ---: |
+| Easy | 0.7640 | 0.9850 | Resolved in 1 step | 1 |
+| Medium | 0.4291 | 0.4989 | Timed out after 20 steps | 14 |
+| Hard | 0.4640 | 0.8477 | Timed out after 50 steps | 8 |
+
+These are three local examples measured with CPython 3.12, separate from the 900-case study. Two details explain why the grade deserves scrutiny.
+
+- On easy, the script tried a configuration change with an empty key. The [simulator's matching rule](../server/simulator.py#L533-L564) accepts a substring of the broken key. The empty string is a substring of every nonempty key. The script resolved this case without identifying the setting.
+- On hard, the final fraction of services meeting their objectives was 0.9091. Recovery carries 70% of the grade. The other 30% is split equally between action and time efficiency. The script earned substantial partial credit even though the incident timed out.
+
+These examples make the behavior inspectable. Three cases cannot estimate how frequently either effect occurs.
+
+## Reproduce the arithmetic
+
+In the same checkout, run the aggregate calculator and both sets of checks.
+
+```sh
 python -B audit/reproduce.py
 python -B -m unittest discover -s audit -p "test_*.py"
 ```
 
 Open `audit/demo.html` directly for the interactive version. [The calculator](reproduce.py) reads the same embedded JSON as the page. The tier fields `idle`, `blind` and `oracle` are sums of grades in units of 0.0001. Subtracting totals before division avoids rounding the displayed means.
 
-The calculator reprints the aggregate replay counts, computes the tier ratios and resolution counts, and evaluates the invented incident pair. [The tests](test_reproduce.py) check those calculations. The package contains no per-incident traces or model weights. It cannot rerun the experiments or independently reconstruct their confidence intervals.
+The calculator reprints the aggregate replay counts, computes the tier ratios and evaluates the invented incident pair. [The tests](test_reproduce.py) check those calculations and run the three public examples. The package contains no original per-incident traces or model weights. It cannot rerun the two historical experiments or independently reconstruct their confidence intervals.
 
 [Original submission and team credits](../README.md#original-submission) · [Simulator](../server/simulator.py)

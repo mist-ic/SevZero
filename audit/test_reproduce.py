@@ -5,6 +5,36 @@ from itertools import product
 from statistics import mean
 
 from reproduce import evaluate, headroom, load
+from run_examples import blind, run
+
+
+class SimulatorTests(unittest.TestCase):
+    def test_public_pairs(self):
+        expected = {"easy": (0.7640, 0.9850, "resolved", 1),
+                    "medium": (0.4291, 0.4989, "timeout", 14),
+                    "hard": (0.4640, 0.8477, "timeout", 8)}
+        for tier, (idle, blind_grade, outcome, attempts) in expected.items():
+            with self.subTest(tier=tier):
+                floor, waits = run(tier, "idle")
+                grade, trace = run(tier, "blind")
+                self.assertTrue(all(a == "noop" for a, _ in waits))
+                self.assertEqual((floor.score, grade.score), (idle, blind_grade))
+                self.assertEqual(grade.details["termination_reason"], outcome)
+                self.assertEqual(grade.details["total_actions"], len(trace))
+                self.assertEqual(sum(a != "noop" for a, _ in trace), attempts)
+                self.assertFalse(any(a.startswith("inspect") for a, _ in trace))
+                self.assertEqual(run(tier, "blind"), (grade, trace))
+
+    def test_rollback_uses_public_menu_once(self):
+        menu = [{"action_type": "rollback_service", "valid_targets": ["checkout"]}]
+        self.assertEqual(blind([], menu, set()), ("rollback_service", {"service_id": "checkout"}))
+        self.assertEqual(blind([], menu, {("rollback_service", "checkout")}), ("noop", {}))
+
+    def test_easy_uses_an_empty_key(self):
+        _, trace = run("easy", "blind")
+        self.assertEqual(len(trace), 1)
+        self.assertEqual(trace[0][0], "tune_config")
+        self.assertEqual(trace[0][1]["key"], "")
 
 
 class AuditTests(unittest.TestCase):

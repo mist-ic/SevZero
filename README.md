@@ -16,7 +16,9 @@ short_description: SRE incident-response environment for OpenEnv (R2)
 
 In a replay of this incident-response benchmark, the base model and its GRPO adapter tied on **9 of 9** final scores. Their parsed actions differed in **4 of 9** cases. A separate **900-case** self-audit found a second problem. A script that skipped diagnostics captured **73.52%** of the score gap between doing nothing and a privileged reference.
 
-**[Read the investigation](audit/README.md)** · **[Try the offline demo](audit/demo.html)** · **[Check the numbers](audit/README.md#reproduce-the-arithmetic)**
+**[Read the investigation](audit/README.md)** · **[Try the offline demo](audit/demo.html)** · **[Run the simulator](audit/README.md#run-three-new-incidents)**
+
+From the repository root, run `python -B -m audit.run_examples` with Python 3.11+ and no extra packages. Watch a hard incident earn **0.8477** and still time out.
 
 For the demo, select **Download raw file** on GitHub and open `demo.html` locally. Decide when to roll back two services with identical alerts, then compare the recovery traces. The example is synthetic. The **Audit data** tab shows the measured results separately.
 
