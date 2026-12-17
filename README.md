@@ -12,6 +12,20 @@ short_description: SRE incident-response environment for OpenEnv (R2)
 
 # SevZero
 
+## When the score stays flat, check the actions
+
+In a replay of this incident-response benchmark, the base model and its GRPO adapter tied on **9 of 9** final scores. Their parsed actions differed in **4 of 9** cases. A separate **900-case** self-audit found a second problem. A script that skipped diagnostics captured **73.52%** of the score gap between doing nothing and a privileged reference, weighting the three difficulty tiers equally.
+
+**[Read the investigation](audit/README.md)** · **[Try the offline demo](audit/demo.html)** · **[Run the simulator](audit/README.md#run-three-new-incidents)**
+
+From the repository root, run `python -B -m audit.run_examples` with Python 3.11+ and no extra packages. Watch a hard incident earn **0.8477** and still time out.
+
+For the demo, select **Download raw file** on GitHub and open `demo.html` locally. Decide when to roll back two services with identical alerts, then compare the recovery traces. The example is synthetic. The **Audit data** tab shows the measured results separately.
+
+---
+
+## Original submission
+
 **A self-evolving SRE war-room for training on-call AI agents.**
 
 > At step fourteen, an untrained 8B model panicked and restarted the primary database, turning a minor latency spike into a regional outage. SevZero turns that kind of bad on-call reflex into a deterministic OpenEnv replay, then tests whether training actually changes it.
